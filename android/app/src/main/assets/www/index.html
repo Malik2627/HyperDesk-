@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>HyperDesk</title>
+  <link rel="preload" href="MaterialSymbolsRounded.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="controls.css">
+  <link rel="stylesheet" href="appearance.css">
+  <link rel="stylesheet" href="template-styles.css">
+  <link rel="stylesheet" href="hyperdesk.css">
+</head>
+
+<body>
+  <!-- HyperDesk Ambient Command Center Halo (Surrounding Origin Island) -->
+  <div id="hdCommandCenterHalo" class="hd-island-ambient-halo" aria-hidden="true"></div>
+
+  <!-- Global Command Center Header -->
+  <header id="hdGlobalHeader" class="hd-global-header" role="banner">
+    <div class="hd-header-left">
+      <button id="btnHeaderSwitchPc" class="hd-header-btn" type="button" aria-label="Switch device"
+        title="Switch device" hidden>
+        <span class="material-symbols-rounded">swap_horiz</span>
+      </button>
+      <button id="btnHeaderAddPc" class="hd-header-btn" type="button" aria-label="Add device"
+        title="Add device">
+        <span class="material-symbols-rounded">add_circle</span>
+      </button>
+      <div class="hd-brand">
+        <img src="hyperdesk-logo.png" class="hd-brand-logo" alt="">
+        <span class="hd-brand-title">HyperDesk</span>
+      </div>
+      <span class="hd-header-sep" aria-hidden="true">/</span>
+      <span class="hd-header-crumb" id="hdHeaderCrumb">COMMAND CENTER</span>
+      <div class="hd-phone-bat-badge" id="hdPhoneBatteryBadge" title="Phone Battery">
+        <span class="material-symbols-rounded">smartphone</span>
+        <span id="hdPhoneBattery">--%</span>
+      </div>
+    </div>
+
+    <!-- Center zone reserved exclusively for Origin Island (#dynamicIslandContainer) -->
+
+    <div class="hd-header-right">
+      <div class="hd-telemetry-badge" id="hdHeaderTelemetry">
+        <span class="hd-status-dot online" id="hdStatusDot"></span>
+        <span class="hd-telemetry-val" id="hdTelemetryHost">HyperDesk</span>
+        <span class="hd-telemetry-sep" aria-hidden="true">·</span>
+        <span class="hd-telemetry-val" id="hdTelemetryVia">Wi-Fi</span>
+        <span class="hd-telemetry-sep" aria-hidden="true">·</span>
+        <span class="hd-telemetry-item" id="hdLaptopBatteryWrap" title="Laptop Battery">
+          <span class="material-symbols-rounded" id="hdLaptopBatIcon">battery_5_bar</span>
+          <span class="hd-telemetry-val" id="hdTelemetryBattery">--%</span>
+        </span>
+        <span class="hd-telemetry-sep" aria-hidden="true">·</span>
+        <span class="hd-telemetry-item hd-icon-only" id="hdNetWrap" title="Laptop Internet">
+          <span class="material-symbols-rounded" id="hdNetIcon">public_off</span>
+        </span>
+        <span class="hd-telemetry-item hd-icon-only" id="hdBtWrap" title="Bluetooth">
+          <span class="material-symbols-rounded" id="hdBtIcon">bluetooth</span>
+        </span>
+      </div>
+      <button id="btnHeaderSettings" class="hd-header-btn" type="button" aria-label="Settings"
+        title="Your space settings">
+        <span class="material-symbols-rounded">tune</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Edit Mode Indicator Banner (Control Deck) -->
+  <div id="hdEditModeBanner" class="hd-edit-mode-banner" hidden>
+    <div class="hd-edit-banner-info">
+      <span class="material-symbols-rounded hd-edit-icon">tune</span>
+      <div class="hd-edit-banner-text">
+        <span class="hd-edit-banner-title">EDIT MODE ACTIVE</span>
+        <span class="hd-edit-banner-sub">Tap tile to configure · Tap minus to remove</span>
+      </div>
+    </div>
+    <button id="hdBtnExitEdit" class="hd-btn-done" type="button" aria-label="Done editing">
+      <span class="material-symbols-rounded">check</span>
+      <span>DONE</span>
+    </button>
+  </div>
+
+  <!-- Pages and widgets are built by main.js and widgets/*.js from the layout designed in the agent's settings page. -->
+  <div id="pager"></div>
+
+  <!-- Dedicated Mirror Screen (Left: Full Screen Mirror | Right: PC Camera) -->
+  <section id="mirrorScreen" class="hd-mirror-screen" hidden aria-label="Mirror">
+    <div id="mirrorSplitGrid" class="hd-mirror-grid">
+      <!-- Left Side: Full Screen Share / Mirror -->
+      <div id="mirrorScreenPane" class="hd-mirror-pane">
+        <div class="hd-mirror-pane-head" id="mirrorScreenHead" hidden>
+          <div class="hd-mirror-live-pill">
+            <span class="hd-status-dot online"></span>
+            <span>PC Screen</span>
+          </div>
+          <button id="btnMirrorScreenStop" class="hd-mirror-stop-btn" type="button" aria-label="Stop screen mirror" title="Stop sharing">
+            <span class="material-symbols-rounded">stop_screen_share</span>
+            <span>Stop</span>
+          </button>
+        </div>
+
+        <img id="mirrorScreenImg" class="hd-mirror-feed" alt="PC Screen Mirror" hidden>
+
+        <div id="mirrorScreenIdle" class="hd-mirror-idle">
+          <button id="btnMirrorScreenStart" class="hd-mirror-launch-btn" type="button" aria-label="Share entire PC screen">
+            <span class="hd-mirror-launch-ico">
+              <span class="material-symbols-rounded">screen_share</span>
+            </span>
+            <b>Share Screen</b>
+            <span>Mirror entire PC screen</span>
+          </button>
+          <div id="mirrorScreenStatus" class="hd-mirror-status" hidden></div>
+        </div>
+
+        <button id="btnMirrorScreenFullscreen" class="hd-mirror-fs-btn" type="button" aria-label="Toggle full screen" title="Full screen">
+          <span class="material-symbols-rounded" id="icoMirrorScreenFs">fullscreen</span>
+        </button>
+      </div>
+
+      <!-- Right Side: Laptop / PC Camera -->
+      <div id="mirrorCameraPane" class="hd-mirror-pane">
+        <div class="hd-mirror-pane-head" id="mirrorCameraHead" hidden>
+          <div class="hd-mirror-live-pill">
+            <span class="hd-status-dot online"></span>
+            <span id="mirrorCameraNameLbl">PC Camera</span>
+          </div>
+          <button id="btnMirrorCameraStop" class="hd-mirror-stop-btn" type="button" aria-label="Stop PC camera" title="Close camera">
+            <span class="material-symbols-rounded">videocam_off</span>
+            <span>Stop</span>
+          </button>
+        </div>
+
+        <img id="mirrorCameraImg" class="hd-mirror-feed" alt="PC Camera" hidden>
+
+        <div id="mirrorCameraIdle" class="hd-mirror-idle">
+          <button id="btnMirrorCameraStart" class="hd-mirror-launch-btn" type="button" aria-label="Open PC camera">
+            <span class="hd-mirror-launch-ico">
+              <span class="material-symbols-rounded">videocam</span>
+            </span>
+            <b>PC Camera</b>
+            <span>Open laptop / PC camera</span>
+          </button>
+          <div id="mirrorCameraStatus" class="hd-mirror-status" hidden></div>
+        </div>
+
+        <button id="btnMirrorCameraFullscreen" class="hd-mirror-fs-btn" type="button" aria-label="Toggle full screen" title="Full screen">
+          <span class="material-symbols-rounded" id="icoMirrorCameraFs">fullscreen</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Global Command Center Navigation Bar -->
+  <nav id="hdNavbar" class="hd-nav-bar" aria-label="Pages navigation">
+    <div class="hd-nav-tabs" id="hdNavTabs"></div>
+    <!-- Hidden legacy dots preserved for full test and script compatibility -->
+    <div id="dots" class="hd-dots-bridge" title="All pages"></div>
+  </nav>
+  <div id="ptitle"></div>
+
+  <div id="overview" hidden>
+    <div class="ov-head">
+      <div class="ov-title-wrap">
+        <span class="ov-brand">HYPERDESK</span>
+        <span class="ov-main-title">All Destinations</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="ovPcs"></span>
+        <button class="ov-pc" id="ovRules" hidden></button>
+        <button class="ov-pc danger" id="btnLogout"><span class="material-symbols-rounded">logout</span> Log
+          out</button>
+        <button class="ov-close" id="btnOvClose" aria-label="Close"><span
+            class="material-symbols-rounded">close</span></button>
+      </div>
+    </div>
+    <div id="ovQuickSection" class="ov-quick-section"></div>
+    <div class="ov-sec-title">PAGED DESKS</div>
+    <div id="ovGrid"></div>
+  </div>
+
+  <div class="p-sheet" id="pSheet" hidden>
+    <div class="ps-head">
+      <div class="p-ico" id="psIco"></div>
+      <div class="ps-title"><b id="psTitle"></b><small id="psSub"></small></div>
+      <button class="ps-btn danger" id="psAll">End all</button>
+      <button class="ps-btn" id="psClose" aria-label="Close"><span
+          class="material-symbols-rounded">close</span></button>
+    </div>
+    <div class="ps-list" id="psList"></div>
+  </div>
+
+  <div class="p-sheet" id="winSheet" hidden>
+    <div class="ps-head">
+      <div class="p-ico" id="winSheetIco"></div>
+      <div class="ps-title"><b id="winSheetTitle"></b><small id="winSheetSub"></small></div>
+      <button class="ps-btn" id="winSheetClose" aria-label="Close"><span
+          class="material-symbols-rounded">close</span></button>
+    </div>
+    <div class="win-card-grid" id="winSheetList"></div>
+  </div>
+
+  <div id="confirmCloseModal" class="confirm-modal" hidden>
+    <div class="confirm-card">
+      <div class="confirm-ico" id="confirmCloseIco"></div>
+      <h3 class="confirm-title" id="confirmCloseTitle">Close Application?</h3>
+      <p class="confirm-desc" id="confirmCloseDesc">Are you sure you want to close this app on your laptop?</p>
+      <div class="confirm-actions">
+        <button class="confirm-btn cancel" id="confirmCloseCancel">Cancel</button>
+        <button class="confirm-btn danger" id="confirmCloseBtn">Close App</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADD TO YOUR DOCK MODAL (Images 5, 6, 7, 10, 11) ==================== -->
+  <div class="tpl-modal" id="addShortcutSheet" hidden>
+    <div class="tpl-modal-box large">
+      <div class="tpl-handle"></div>
+      <div class="tpl-head">
+        <div class="tpl-head-titles">
+          <span class="tpl-overline">MAKE ROOM FOR YOUR FAVORITES</span>
+          <h2 class="tpl-title">Add to your dock</h2>
+        </div>
+        <button class="tpl-close-btn" id="scCloseBtn" aria-label="Close"><span
+            class="material-symbols-rounded">close</span></button>
+      </div>
+
+      <!-- Capsule Tabs: Apps | Folders | Controls | Links -->
+      <div class="tpl-capsule-tabs">
+        <button class="tpl-tab active" data-tab="apps">Apps</button>
+        <button class="tpl-tab" data-tab="folders">Folders</button>
+        <button class="tpl-tab" data-tab="controls">Controls</button>
+        <button class="tpl-tab" data-tab="links">Links</button>
+      </div>
+
+      <!-- Tab 1: Apps (Image 5) -->
+      <div class="tpl-tab-pane" id="tabPaneApps">
+        <div class="tpl-apps-top">
+          <span class="tpl-apps-counter" id="lblAppsCounter">Loading apps...</span>
+          <div class="tpl-search-box">
+            <span class="tpl-search-ico"><span class="material-symbols-rounded">search</span></span>
+            <input type="text" id="scSearchApps" placeholder="Find an app..." autocomplete="off">
+            <button id="scClearApps" class="tpl-clear-x" hidden><span
+                class="material-symbols-rounded">close</span></button>
+          </div>
+        </div>
+        <div class="tpl-apps-grid-2col" id="dockAppsList">
+          <div class="sc-empty-hint">Loading system apps...</div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Folders (Image 6) -->
+      <div class="tpl-tab-pane" id="tabPaneFolders" hidden>
+        <div class="tpl-pane-sub">Pin a folder from your PC</div>
+        <h3 class="tpl-pane-heading">One tap to your folder.</h3>
+        <p class="tpl-pane-desc">Choose a folder in the Windows dialog on your PC. It will appear on your dock and
+          open directly in File Explorer.</p>
+        <div style="margin: 24px 0 32px;">
+          <button class="tpl-btn-pink lg" id="btnChooseFolderOnPc">Choose on PC</button>
+        </div>
+        <div class="tpl-pane-foot-hint">Choose a local folder, such as Documents or a project folder.</div>
+      </div>
+
+      <!-- Tab 3: Controls (Images 10 & 11) -->
+      <div class="tpl-tab-pane" id="tabPaneControls" hidden>
+        <div class="tpl-pane-sub">Pin the controls you reach for most</div>
+        <div class="tpl-controls-scroll" id="dockControlsList">
+          <!-- Volume Section -->
+          <div class="tpl-ctrl-sec-title">VOLUME</div>
+          <div class="tpl-ctrl-grid">
+            <div class="tpl-ctrl-row" data-action="ctrl:vol_up">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">volume_up</span></div>
+              <span class="tpl-ctrl-name">Volume Up</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:vol_up">+</button>
+            </div>
+            <div class="tpl-ctrl-row" data-action="ctrl:vol_down">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">volume_down</span></div>
+              <span class="tpl-ctrl-name">Volume Down</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:vol_down">+</button>
+            </div>
+            <div class="tpl-ctrl-row" data-action="ctrl:mute">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">volume_off</span></div>
+              <span class="tpl-ctrl-name">Mute</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:mute">+</button>
+            </div>
+            <div class="tpl-ctrl-row" data-action="ctrl:vol_25">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">volume_mute</span></div>
+              <span class="tpl-ctrl-name">Volume 25%</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:vol_25">+</button>
+            </div>
+            <div class="tpl-ctrl-row" data-action="ctrl:vol_50">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">volume_down</span></div>
+              <span class="tpl-ctrl-name">Volume 50%</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:vol_50">+</button>
+            </div>
+            <div class="tpl-ctrl-row" data-action="ctrl:vol_75">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">volume_up</span></div>
+              <span class="tpl-ctrl-name">Volume 75%</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:vol_75">+</button>
+            </div>
+          </div>
+
+          <!-- Media Section -->
+          <div class="tpl-ctrl-sec-title" style="margin-top:18px;">MEDIA</div>
+          <div class="tpl-ctrl-grid">
+            <div class="tpl-ctrl-row" data-action="ctrl:play_pause">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">play_circle</span></div>
+              <span class="tpl-ctrl-name">Play / Pause</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:play_pause">+</button>
+            </div>
+            <div class="tpl-ctrl-row" data-action="ctrl:next">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">skip_next</span></div>
+              <span class="tpl-ctrl-name">Next Track</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:next">+</button>
+            </div>
+            <div class="tpl-ctrl-row" data-action="ctrl:prev">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">skip_previous</span></div>
+              <span class="tpl-ctrl-name">Previous</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:prev">+</button>
+            </div>
+            <div class="tpl-ctrl-row" data-action="ctrl:stop">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">stop_circle</span></div>
+              <span class="tpl-ctrl-name">Stop</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:stop">+</button>
+            </div>
+          </div>
+
+          <!-- Display Section -->
+          <div class="tpl-ctrl-sec-title" style="margin-top:18px;">DISPLAY</div>
+          <div class="tpl-ctrl-grid">
+            <div class="tpl-ctrl-row" data-action="ctrl:bri_25">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">brightness_high</span></div>
+              <span class="tpl-ctrl-name">Brightness 25%</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:bri_25">+</button>
+            </div>
+            <div class="tpl-ctrl-row" data-action="ctrl:bri_50">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">brightness_high</span></div>
+              <span class="tpl-ctrl-name">Brightness 50%</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:bri_50">+</button>
+            </div>
+            <div class="tpl-ctrl-row" data-action="ctrl:bri_100">
+              <div class="tpl-ctrl-ico"><span class="material-symbols-rounded">brightness_high</span></div>
+              <span class="tpl-ctrl-name">Brightness 100%</span>
+              <button class="tpl-ctrl-btn" data-action="ctrl:bri_100">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Links (Image 7) -->
+      <div class="tpl-tab-pane" id="tabPaneLinks" hidden>
+        <div class="tpl-pane-sub">Pin a website to open on your PC</div>
+        <h3 class="tpl-pane-heading">Your websites, one tap away.</h3>
+        <p class="tpl-pane-desc">Open a website in your computer's default browser.</p>
+
+        <div class="tpl-field-group">
+          <label class="tpl-label">Name (optional)</label>
+          <input type="text" id="linkNameInput" class="tpl-input" placeholder="YouTube">
+        </div>
+        <div class="tpl-field-group">
+          <label class="tpl-label">Website address</label>
+          <input type="url" id="linkUrlInput" class="tpl-input" placeholder="https://www.youtube.com/">
+        </div>
+        <button class="tpl-btn-pink full" id="btnAddLinkBtn" style="margin-top:16px;">Add link</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SHORTCUT LONG-PRESS EDIT MODAL (Image 8) ==================== -->
+  <div id="dockEditModal" class="tpl-modal" hidden>
+    <div class="tpl-modal-box sm edit-pop">
+      <div class="tpl-edit-pop-ico" id="editPopIco"></div>
+      <b class="tpl-edit-pop-title" id="editPopTitle">App Name</b>
+      <div class="tpl-edit-pop-sub">Make a little room. Keep it in reach.</div>
+
+      <div class="tpl-edit-move-row">
+        <button class="tpl-btn-pop" id="btnMoveEarlier">‹ Move earlier</button>
+        <button class="tpl-btn-pop" id="btnMoveLater">› Move later</button>
+      </div>
+
+      <button class="tpl-btn-pop danger" id="btnRemoveFromDock">
+        <span class="material-symbols-rounded">delete</span>
+        <span>Remove from dock</span>
+      </button>
+      <button class="tpl-btn-pop done full" id="btnEditDone"><span class="material-symbols-rounded">check</span>
+        Done</button>
+    </div>
+  </div>
+
+  <button id="btnFloatingExitEdit" class="tpl-floating-check-btn" hidden title="Exit edit mode"
+    aria-label="Exit edit mode">
+    <span class="material-symbols-rounded">check</span>
+  </button>
+
+  <div id="approval" hidden>
+    <div class="ap-card">
+      <div class="ap-head"><span class="ap-logo material-symbols-rounded" aria-hidden="true">auto_awesome</span><span id="apSource">Claude Code</span><span
+          class="ap-sep">·</span><span id="apProject"></span><span class="ap-count" id="apCount"></span></div>
+      <div class="ap-tool" id="apTool"></div>
+      <div class="ap-desc" id="apDesc"></div>
+      <pre class="ap-detail" id="apDetail"></pre>
+      <div class="ap-foot">
+        <span class="ap-time" id="apTime"></span>
+        <button class="ap-btn deny" id="apDeny">Deny</button>
+        <button class="ap-btn allow" id="apAllow">Allow</button>
+        <button class="ap-btn allow" id="apSkip" hidden>Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- calm page switching: countdown before a rule (or the idle return) changes the page, and a chip while it waits -->
+  <div id="navCard" role="status">
+    <div class="nv-ring"><svg viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="19" />
+        <circle id="nvRing" cx="22" cy="22" r="19" pathLength="100" />
+      </svg><b id="nvNum">3</b></div>
+    <div class="nv-text"><b id="nvName"></b><span id="nvLine"></span><small id="nvDetail"></small></div>
+    <button class="nv-btn" id="nvStay">Stay</button>
+    <button class="nv-btn go" id="nvGo">Go now</button>
+  </div>
+  <div id="navChip"><button id="ncGo"><span class="material-symbols-rounded">schedule</span><b id="ncText"></b><small
+        id="ncWhy"></small></button><button id="ncX" aria-label="Dismiss"><span
+        class="material-symbols-rounded">close</span></button></div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ==================== DYNAMIC ISLAND & CONTROL CENTER ==================== -->
+  <div id="dynamicIslandContainer" class="dynamic-island-container">
+    <!-- Collapsed Island Pill -->
+    <div id="islandCollapsed" class="island-collapsed">
+      <img id="islandCollapsedArt" class="island-art" alt="" src="" style="display:none">
+      <div class="island-info">
+        <span id="islandCollapsedTitle" class="island-title">HyperDesk</span>
+        <span id="islandCollapsedArtist" class="island-artist">Connected</span>
+      </div>
+      <button id="islandCollapsedPlayBtn" class="island-mini-btn" aria-label="Play/Pause">
+        <span id="islandCollapsedPlayIco" class="material-symbols-rounded">play_arrow</span>
+      </button>
+    </div>
+
+    <!-- Expanded Control Center (matching User Image 2) -->
+    <div id="islandExpanded" class="island-expanded" hidden>
+      <!-- Top Row Pills: Files & Media, Touch & sign, Capture, Power -->
+      <div class="island-row island-top-pills">
+        <button id="btnFilesMedia" class="island-pill-btn">
+          <span class="material-symbols-rounded pill-svg">folder_open</span>
+          <span>Files & Media</span>
+        </button>
+        <button id="btnTouchSign" class="island-pill-btn">
+          <span class="material-symbols-rounded pill-svg">touchpad_mouse</span>
+          <span>Touch & sign</span>
+        </button>
+        <button id="btnCapture" class="island-pill-btn">
+          <span class="material-symbols-rounded pill-svg">photo_camera</span>
+          <span>Capture</span>
+        </button>
+        <button id="btnPower" class="island-pill-btn">
+          <span class="material-symbols-rounded pill-svg">power_settings_new</span>
+          <span>Power</span>
+        </button>
+      </div>
+
+      <!-- Controls Grid: Left (Brightness + Volume/Mute same width) | Right (Tall Playing Screen) -->
+      <div class="island-controls-grid">
+        <div class="island-sliders-col">
+          <!-- Brightness Slider Pill -->
+          <div id="sliderBriPill" class="island-slider-pill">
+            <span class="material-symbols-rounded slider-svg-icon">brightness_6</span>
+            <div class="slider-track" id="trackBri">
+              <div class="slider-fill" id="fillBri" style="width: 70%;"></div>
+            </div>
+          </div>
+
+          <!-- Volume Slider Pill + Mute Pill Button (exact same column width as Brightness) -->
+          <div class="island-vol-row">
+            <div id="sliderVolPill" class="island-slider-pill">
+              <span class="material-symbols-rounded slider-svg-icon">volume_up</span>
+              <div class="slider-track" id="trackVol">
+                <div class="slider-fill" id="fillVol" style="width: 50%;"></div>
+              </div>
+            </div>
+            <button id="btnMutePill" class="island-mute-btn" aria-label="Toggle Mute">
+              <span id="mutePillSvg" class="material-symbols-rounded">volume_off</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tall Media / Playing Screen Card -->
+        <div id="islandMediaCard" class="island-media-card">
+          <div class="island-media-top">
+            <img id="islandExpArt" class="island-media-art" alt="" src="" style="display:none">
+            <div class="island-media-texts">
+              <b id="islandExpTitle">No media playing</b>
+              <small id="islandExpArtist">Connected</small>
+            </div>
+          </div>
+          <div class="island-media-btns">
+            <button id="btnMediaPrev" class="island-mbtn" aria-label="Previous">
+              <span class="material-symbols-rounded">skip_previous</span>
+            </button>
+            <button id="btnMediaPlay" class="island-mbtn main-play" aria-label="Play/Pause">
+              <span id="islandExpPlayIco" class="material-symbols-rounded">play_arrow</span>
+            </button>
+            <button id="btnMediaNext" class="island-mbtn" aria-label="Next">
+              <span class="material-symbols-rounded">skip_next</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Handle -->
+      <div class="island-bottom-handle" id="islandHandle"></div>
+    </div>
+  </div>
+
+  <!-- Hidden File Picker for Files & Media -->
+  <input type="file" id="hyperFileInput" multiple style="display:none">
+
+  <!-- First-run connection: camera QR scan or a code shown by the desktop agent. USB debugging must be enabled for USB pairing. -->
+  <section id="pairingScreen" class="pairing-screen" hidden aria-modal="true" role="dialog"
+    aria-labelledby="pairingTitle">
+    <div class="pairing-content-box">
+      <div class="pairing-top-actions" style="position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:8px;z-index:2;">
+        <button id="btnPairingHome" class="tpl-btn-sub sm" type="button" title="Open Home">Home</button>
+        <button id="btnPairingSettings" class="tpl-btn-sub sm" type="button" title="Open Settings" style="display:inline-flex;align-items:center;gap:5px;">
+          <span class="material-symbols-rounded" style="font-size:16px;">tune</span>
+          <span>Settings</span>
+        </button>
+      </div>
+      <div class="pairing-header">
+        <span class="pairing-badge"><span class="material-symbols-rounded">devices</span> Connect your computer</span>
+        <h2 class="pairing-title" id="pairingTitle">Link HyperDesk to your PC</h2>
+        <p class="pairing-desc">Open HyperDesk on your PC and scan the QR code shown on your laptop screen to connect.</p>
+      </div>
+      <div class="pairing-body-split">
+        <div class="pairing-viewfinder-card">
+          <div class="viewfinder-window">
+            <video id="qrCameraVideo" autoplay playsinline muted></video>
+            <div class="viewfinder-reticle" aria-hidden="true"><i class="reticle-corner tl"></i><i
+                class="reticle-corner tr"></i><i class="reticle-corner bl"></i><i class="reticle-corner br"></i><i
+                class="reticle-scan-line"></i></div>
+          </div>
+          <button id="btnToggleCamera" class="pairing-camera-btn" type="button"><span
+              class="material-symbols-rounded">photo_camera</span> Scan QR code</button>
+          <small>Allow camera access to scan your laptop’s pairing QR code.</small>
+        </div>
+        <div class="pairing-manual-card">
+          <b class="manual-card-title">Scan laptop QR to connect</b>
+          <p class="manual-card-sub">Keep both your phone and laptop on the same Wi-Fi network. After pairing once, they reconnect automatically whenever on the same Wi-Fi.</p>
+          <div class="manual-input-wrap">
+            <input id="inputPairCode" class="pairing-code-input" type="text" inputmode="text"
+              autocomplete="off" placeholder="Enter 6-char code or paste QR" aria-label="Pairing code or QR payload">
+            <button id="btnSubmitPairCode" class="pairing-submit-btn" type="button" aria-label="Connect"><span
+                class="material-symbols-rounded">arrow_forward</span></button>
+          </div>
+          <div id="pairResultMsg" class="pair-status-msg" role="status" hidden></div>
+          <div class="pairing-help-box"><span class="material-symbols-rounded">wifi</span> First-time setup: scan the QR code displayed on your laptop screen to unlock both devices.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TOUCH & SIGN TRACKPAD VIEW (Images 4 & 5) ==================== -->
+  <div id="touchSignView" class="touch-sign-view" hidden>
+    <!-- Top Navigation & Tools Bar -->
+    <div class="ts-header">
+      <div class="ts-header-left">
+        <button id="btnTsBack" class="ts-icon-btn" aria-label="Back">
+          <span class="material-symbols-rounded">arrow_back_ios_new</span>
+        </button>
+        <button id="btnPcKeysToggle" class="ts-keys-pill">
+          <span class="material-symbols-rounded">keyboard_command_key</span>
+          <span>PC keys</span>
+        </button>
+      </div>
+      <div class="ts-header-right">
+        <button id="btnTsPen" class="ts-tool-btn" title="Signature">
+          <span class="material-symbols-rounded">draw</span>
+        </button>
+        <button id="btnTsMonitor" class="ts-tool-btn" title="Whiteboard Mirror">
+          <span class="material-symbols-rounded">cast</span>
+        </button>
+        <button id="btnTsKeyboard" class="ts-tool-btn" title="Remote Keyboard">
+          <span class="material-symbols-rounded">keyboard</span>
+        </button>
+        <button id="btnTsClipboard" class="ts-tool-btn" title="Clipboard Sync">
+          <span class="material-symbols-rounded">content_paste</span>
+        </button>
+        <button id="btnTsAdjustment" class="ts-tool-btn" title="Speed / DPI">
+          <span class="material-symbols-rounded">tune</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Dot Matrix Trackpad Area (Radial Warp Lens on Touch) -->
+    <div class="ts-canvas-wrap" id="tsCanvasWrap">
+      <canvas id="trackpadCanvas"></canvas>
+      <div class="ts-hint-text">Tap to click &nbsp;·&nbsp; Two fingers to scroll &nbsp;·&nbsp; Pinch to zoom</div>
+    </div>
+
+    <!-- Bottom Trackpad Controls -->
+    <div class="ts-bottom-bar">
+      <button id="btnTsLeftClick" class="ts-click-btn">
+        <span class="material-symbols-rounded">mouse</span>
+        <span>Left click</span>
+      </button>
+      <button id="btnTsDragToggle" class="ts-drag-pill">
+        <span class="material-symbols-rounded">drag_pan</span>
+        <span>Drag</span>
+      </button>
+      <button id="btnTsRightClick" class="ts-click-btn">
+        <span class="material-symbols-rounded">ads_click</span>
+        <span>Right click</span>
+      </button>
+    </div>
+
+    <!-- Floating PC Keys Overlay (Translucent Edge Columns) -->
+    <div id="pcKeysOverlay" class="pc-keys-overlay" hidden>
+      <div class="pc-keys-col left">
+        <button class="pc-key-btn" data-key="esc">Esc</button>
+        <button class="pc-key-btn" data-key="tab">Tab</button>
+        <button class="pc-key-btn" data-key="shift">Shift</button>
+        <button class="pc-key-btn" data-key="ctrl">Ctrl</button>
+        <button class="pc-key-btn" data-key="win">Win</button>
+      </div>
+      <div class="pc-keys-col right">
+        <button class="pc-key-btn" data-key="alt">Alt</button>
+        <button class="pc-key-btn" data-key="del">Del</button>
+        <button class="pc-key-btn" data-key="home">Home</button>
+        <button class="pc-key-btn" data-key="end">End</button>
+        <button class="pc-key-btn" data-key="pgup">Pg Up</button>
+        <button class="pc-key-btn" data-key="pgdn">Pg Dn</button>
+      </div>
+    </div>
+
+    <!-- Signature Modal -->
+    <div id="signatureModal" class="ts-modal" hidden>
+      <div class="ts-modal-card signature-card">
+        <div class="ts-modal-head">
+          <b>Digital Signature</b>
+          <button id="btnSigClose" class="ts-close-btn" aria-label="Close"><span
+              class="material-symbols-rounded">close</span></button>
+        </div>
+        <div class="sig-canvas-wrap">
+          <canvas id="sigCanvas"></canvas>
+        </div>
+        <div class="ts-modal-foot">
+          <button id="btnSigClear" class="ts-btn secondary">Clear</button>
+          <div class="sig-right-btns">
+            <button id="btnSigSave" class="ts-btn primary">Save PNG</button>
+            <button id="btnSigSend" class="ts-btn action">Paste in PC</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Whiteboard Modal (Monitor Mirror Canvas) -->
+    <div id="whiteboardModal" class="ts-modal" hidden>
+      <div class="ts-modal-card whiteboard-card">
+        <div class="ts-modal-head">
+          <b>Live Whiteboard (Reflects on PC)</b>
+          <div class="wb-tools">
+            <button id="btnWbUndo" class="ts-mbtn" title="Undo"><span
+                class="material-symbols-rounded">undo</span></button>
+            <button id="btnWbRedo" class="ts-mbtn" title="Redo"><span
+                class="material-symbols-rounded">redo</span></button>
+            <button id="btnWbClear" class="ts-mbtn" title="Clear"><span
+                class="material-symbols-rounded">delete</span></button>
+          </div>
+          <button id="btnWbClose" class="ts-close-btn" aria-label="Close"><span
+              class="material-symbols-rounded">close</span></button>
+        </div>
+        <div class="wb-canvas-wrap">
+          <canvas id="wbCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- DPI Adjustment Popup -->
+    <div id="dpiPopup" class="ts-popup" hidden>
+      <div class="dpi-popup-card">
+        <div class="dpi-row">
+          <span>Trackpad DPI Speed</span>
+          <b id="dpiValText">1.0x</b>
+        </div>
+        <input type="range" id="dpiSlider" min="0.5" max="3.0" step="0.1" value="1.0" class="dpi-slider">
+      </div>
+    </div>
+  </div>
+
+  <!-- Universal Clipboard Drawer -->
+  <div id="clipboardDrawer" class="ts-modal" hidden>
+    <div class="ts-modal-card cb-card">
+      <div class="ts-modal-head">
+        <b>Universal Clipboard History</b>
+        <button id="btnCbClose" class="ts-close-btn" aria-label="Close"><span
+            class="material-symbols-rounded">close</span></button>
+      </div>
+      <div id="clipboardList" class="cb-list">
+        <div class="cb-empty">No copied items yet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remote Keyboard Modal (Mouse-only auto focus on left side + function keys below) -->
+  <div id="keyboardModal" class="ts-modal kb-modal-left" hidden>
+    <div class="ts-modal-card kb-card">
+      <div class="ts-modal-head">
+        <div>
+          <b>Remote Keyboard</b>
+          <small id="kbTargetLabel" style="display:block;font-size:11px;color:rgba(255,255,255,0.62);margin-top:2px;">Live typing directly into your laptop</small>
+        </div>
+        <button id="btnKbClose" class="ts-close-btn" aria-label="Close"><span
+            class="material-symbols-rounded">close</span></button>
+      </div>
+      <div class="kb-input-wrap">
+        <input type="text" id="kbTextInput" class="kb-input" placeholder="Type here — appears live on laptop..."
+          autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+        <button id="btnKbSendText" class="ts-btn primary" title="Send"><span class="material-symbols-rounded">send</span></button>
+      </div>
+      <div class="kb-quick-keys">
+        <button class="kb-qkey" data-key="win"><span class="material-symbols-rounded">window</span><span>Win</span></button>
+        <button class="kb-qkey" data-key="ctrl"><span>Ctrl</span></button>
+        <button class="kb-qkey" data-key="alt"><span>Alt</span></button>
+        <button class="kb-qkey" data-key="shift"><span class="material-symbols-rounded">shift</span><span>Shift</span></button>
+        <button class="kb-qkey" data-key="tab"><span class="material-symbols-rounded">keyboard_tab</span><span>Tab</span></button>
+        <button class="kb-qkey" data-key="esc"><span>Esc</span></button>
+        <button class="kb-qkey" data-key="enter"><span class="material-symbols-rounded">keyboard_return</span><span>Enter</span></button>
+        <button class="kb-qkey" data-key="backspace"><span class="material-symbols-rounded">backspace</span><span>Back</span></button>
+        <button class="kb-qkey" data-key="del"><span class="material-symbols-rounded">delete_outline</span><span>Del</span></button>
+        <button class="kb-qkey" data-key="space"><span class="material-symbols-rounded">space_bar</span><span>Space</span></button>
+        <button class="kb-qkey" data-key="copy"><span class="material-symbols-rounded">content_copy</span><span>Copy</span></button>
+        <button class="kb-qkey" data-key="paste"><span class="material-symbols-rounded">content_paste</span><span>Paste</span></button>
+        <button class="kb-qkey" data-key="selectall"><span class="material-symbols-rounded">select_all</span><span>All</span></button>
+        <button class="kb-qkey" data-key="left"><span class="material-symbols-rounded">arrow_back</span></button>
+        <button class="kb-qkey" data-key="up"><span class="material-symbols-rounded">arrow_upward</span></button>
+        <button class="kb-qkey" data-key="down"><span class="material-symbols-rounded">arrow_downward</span></button>
+        <button class="kb-qkey" data-key="right"><span class="material-symbols-rounded">arrow_forward</span></button>
+        <button class="kb-qkey" data-key="home"><span>Home</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HYPERDESK CAPTURE CENTER ==================== -->
+  <div id="captureSheet" class="tpl-modal hd-capture-backdrop" hidden>
+    <div class="tpl-modal-box med capture-modal hd-capture-modal" role="dialog" aria-labelledby="hdCapCenterTitle">
+      <!-- Modal Header -->
+      <div class="tpl-head hd-cap-header">
+        <div class="tpl-head-titles hd-cap-title-block">
+          <div class="hd-cap-badge">
+            <span class="material-symbols-rounded">desktop_windows</span>
+            <span>HOST DISPLAY 1</span>
+          </div>
+          <h2 class="tpl-title hd-cap-title" id="hdCapCenterTitle">CAPTURE CENTER</h2>
+          <span class="tpl-sub hd-cap-subtitle">High-fidelity display capture · Direct to PC storage</span>
+        </div>
+        <button class="tpl-close-btn hd-cap-close-btn" id="btnCapClose" aria-label="Close Capture Center">
+          <span class="material-symbols-rounded">close</span>
+        </button>
+      </div>
+
+      <!-- Primary Action Cards -->
+      <div class="tpl-cap-cards-row hd-cap-actions-grid">
+        <!-- Screenshot Action -->
+        <button id="btnCapScreenshot" class="tpl-cap-card hd-cap-card hd-cap-screenshot-card" type="button">
+          <div class="hd-cap-card-indicator">
+            <span class="hd-cap-status-pill">READY</span>
+          </div>
+          <div class="tpl-cap-ico camera hd-cap-icon-box">
+            <span class="material-symbols-rounded">screenshot_monitor</span>
+          </div>
+          <div class="hd-cap-card-body">
+            <b class="tpl-cap-title hd-cap-card-label">SCREENSHOT</b>
+            <span class="tpl-cap-sub hd-cap-card-sub">PNG · Full resolution</span>
+          </div>
+          <div class="hd-cap-card-meta">
+            <span class="material-symbols-rounded">content_copy</span>
+            <span>Copies to clipboard</span>
+          </div>
+        </button>
+
+        <!-- Screen Record Action -->
+        <button id="btnCapRecord" class="tpl-cap-card hd-cap-card hd-cap-record-card" type="button">
+          <div class="hd-cap-card-indicator">
+            <span class="hd-cap-status-pill" id="lblRecCardStatus">READY</span>
+          </div>
+          <div class="tpl-cap-ico video hd-cap-icon-box" id="hdRecIconBox">
+            <span class="material-symbols-rounded" id="hdRecIconGlyph">screen_record</span>
+          </div>
+          <div class="hd-cap-card-body">
+            <b class="tpl-cap-title hd-cap-card-label" id="lblRecCardHeader">SCREEN RECORD</b>
+            <span class="tpl-cap-sub hd-cap-card-sub" id="lblRecCardTitle">Ready</span>
+          </div>
+          <div class="hd-cap-card-meta">
+            <span class="material-symbols-rounded">schedule</span>
+            <span>Up to 60 min · MP4</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Technical Telemetry & Destination Paths -->
+      <div class="tpl-cap-footer-info hd-cap-footer">
+        <div class="hd-cap-telemetry-header">
+          <span class="material-symbols-rounded">folder_open</span>
+          <span>STORAGE TARGETS</span>
+        </div>
+        <div class="tpl-cap-info-row hd-cap-path-row">
+          <span class="hd-cap-path-tag">SCREENSHOTS</span>
+          <code>Downloads\HyperDesk\ScreenShot</code>
+        </div>
+        <div class="tpl-cap-info-row hd-cap-path-row">
+          <span class="hd-cap-path-tag">RECORDINGS</span>
+          <code>Downloads\HyperDesk\ScreenRecord</code>
+        </div>
+        <div class="tpl-cap-info-row last-saved hd-cap-last-saved" id="lblLastSavedCapture">
+          <span class="material-symbols-rounded">history</span>
+          <span>Last saved: Downloads\HyperDesk</span>
+        </div>
+        <div class="tpl-cap-warn hd-cap-note">
+          <span class="material-symbols-rounded">info</span>
+          <span>Automatic safety cutoff triggers after 60 continuous minutes of recording.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Screen Recording HUD -->
+  <div id="recordingHud" class="recording-hud hd-recording-hud" hidden>
+    <div class="hd-rec-hud-left">
+      <span class="rec-dot hd-rec-hud-dot"></span>
+      <span class="hd-rec-hud-label" id="recStatusText">RECORDING</span>
+    </div>
+    <div class="hd-rec-hud-divider"></div>
+    <b id="recTimer" class="hd-rec-hud-timer">00:00</b>
+    <div class="hd-rec-hud-controls">
+      <button id="btnRecPause" class="rec-btn hd-rec-btn-pause" title="Pause / Resume"
+        aria-label="Pause or Resume Recording">
+        <span class="material-symbols-rounded" id="recPauseIcon">pause</span>
+      </button>
+      <button id="btnRecStop" class="rec-btn stop hd-rec-btn-stop" title="Stop &amp; Save"
+        aria-label="Stop and Save Recording">
+        <span class="material-symbols-rounded">stop</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== POWER SHEET (Template 2.png) ==================== -->
+  <div id="powerSheet" class="tpl-modal" hidden>
+    <div class="tpl-modal-box med power-modal">
+      <div class="tpl-head">
+        <div class="tpl-head-titles">
+          <h2 class="tpl-title">Power</h2>
+        </div>
+        <button class="tpl-close-btn" id="btnPwrClose" aria-label="Close"><span
+            class="material-symbols-rounded">close</span></button>
+      </div>
+
+      <div class="tpl-pwr-card-wrap">
+        <div class="tpl-pwr-card-head">
+          <b>Your PC</b>
+          <small>Power actions ask before continuing</small>
+        </div>
+
+        <div class="tpl-pwr-tiles-row">
+          <button id="btnPwrLock" class="tpl-pwr-tile" type="button">
+            <div class="tpl-pwr-ico"><span class="material-symbols-rounded">lock</span></div>
+            <span>Lock</span>
+          </button>
+          <button id="btnPwrSleep" class="tpl-pwr-tile" type="button">
+            <div class="tpl-pwr-ico"><span class="material-symbols-rounded">bedtime</span></div>
+            <span>Sleep</span>
+          </button>
+          <button id="btnPwrRestart" class="tpl-pwr-tile" type="button">
+            <div class="tpl-pwr-ico"><span class="material-symbols-rounded">restart_alt</span></div>
+            <span>Restart</span>
+          </button>
+          <button id="btnPwrShutdown" class="tpl-pwr-tile danger" type="button">
+            <div class="tpl-pwr-ico"><span class="material-symbols-rounded">power_settings_new</span></div>
+            <span>Shut down</span>
+          </button>
+        </div>
+
+        <div class="tpl-pwr-sub-row">
+          <button id="btnPwrWakeup" class="tpl-pwr-sub-btn" type="button">
+            <span class="material-symbols-rounded">wb_sunny</span>
+            <span>Wake Up</span>
+          </button>
+          <button id="btnPwrPassword" class="tpl-pwr-sub-btn unlock" type="button">
+            <span class="material-symbols-rounded">fingerprint</span>
+            <span>Biometric Unlock</span>
+          </button>
+          <button id="btnPwrHibernate" class="tpl-pwr-sub-btn" type="button">
+            <span class="material-symbols-rounded">mode_night</span>
+            <span>Hibernate</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== YOUR SPACE SETTINGS MODAL (Template 3.png & 4.png) ==================== -->
+  <div id="homeSettingsModal" class="tpl-modal" hidden>
+    <div class="tpl-modal-box large space-modal">
+      <div class="tpl-head">
+        <div class="tpl-head-titles">
+          <h2 class="tpl-title">Your space</h2>
+        </div>
+        <button class="tpl-close-btn" id="btnSettingsClose" aria-label="Close"><span
+            class="material-symbols-rounded">close</span></button>
+      </div>
+
+      <div class="tpl-set-sec">
+        <!-- Layout & Appearance | Phone, Security & Devices (pure black background locked) -->
+        <div class="tpl-set-columns">
+          <!-- Left Column: Layout -->
+          <div class="tpl-col">
+            <div class="tpl-sec-heading">Layout</div>
+            <div class="tpl-sec-sub">Choose how many shortcuts fill the screen.</div>
+
+            <div class="tpl-layout-options grid-2x2" id="layoutDensityPicker">
+              <button class="tpl-layout-row" data-count="4">
+                <span class="tpl-dots-ico dots-4 material-symbols-rounded" aria-hidden="true">grid_view</span>
+                <span class="tpl-layout-name">4 icons</span>
+              </button>
+              <button class="tpl-layout-row" data-count="6">
+                <span class="tpl-dots-ico dots-6 material-symbols-rounded" aria-hidden="true">view_module</span>
+                <span class="tpl-layout-name">6 icons</span>
+              </button>
+              <button class="tpl-layout-row" data-count="8">
+                <span class="tpl-dots-ico dots-8 material-symbols-rounded" aria-hidden="true">view_comfy</span>
+                <span class="tpl-layout-name">8 icons</span>
+              </button>
+              <button class="tpl-layout-row active" data-count="12">
+                <span class="tpl-dots-ico dots-12 material-symbols-rounded" aria-hidden="true">apps</span>
+                <span class="tpl-layout-name">12 icons</span>
+                <span class="tpl-layout-check material-symbols-rounded" aria-hidden="true">check</span>
+              </button>
+            </div>
+
+            <!-- Hidden inputs for backward compatibility with existing storage / steppers -->
+            <input type="hidden" id="cfgShortcutsRows" value="3">
+            <input type="hidden" id="cfgShortcutsCols" value="4">
+            <input type="hidden" id="cfgRecentRows" value="3">
+            <input type="hidden" id="cfgRecentCols" value="4">
+
+            <div class="tpl-toggle-list" style="margin-top:20px;">
+              <div class="tpl-toggle-item">
+                <div class="tpl-toggle-texts">
+                  <span class="tpl-toggle-title">Immersive mode</span>
+                  <span class="tpl-toggle-sub">Full screen · hide status bar</span>
+                </div>
+                <label class="tpl-switch">
+                  <input type="checkbox" id="cfgImmersiveMode" checked>
+                  <span class="tpl-slider"></span>
+                </label>
+              </div>
+
+              <div class="tpl-toggle-item">
+                <div class="tpl-toggle-texts">
+                  <span class="tpl-toggle-title">App names</span>
+                  <span class="tpl-toggle-sub">Show labels below icons</span>
+                </div>
+                <label class="tpl-switch">
+                  <input type="checkbox" id="cfgShowAppNames" checked>
+                  <span class="tpl-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <div class="tpl-sec-heading" style="margin-top:20px;">Appearance</div>
+
+            <div class="tpl-form-group">
+              <label class="tpl-form-label">Performance mode</label>
+              <div class="tpl-select-wrap">
+                <select id="cfgPerfMode" class="tpl-select">
+                  <option value="balanced" selected>Balanced</option>
+                  <option value="high">High Quality</option>
+                  <option value="battery">Battery Saver</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="tpl-form-group">
+              <label class="tpl-form-label">Glass style</label>
+              <div class="tpl-select-wrap">
+                <select id="cfgGlassStyle" class="tpl-select">
+                  <option value="frosted" selected>Frosted</option>
+                  <option value="clear">Clear</option>
+                  <option value="smoked">Smoked</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="tpl-btn-pair" style="margin: 12px 0 8px;">
+              <button class="tpl-btn-sub full" id="btnRefreshApp">Refresh</button>
+              <button class="tpl-btn-sub full" id="btnCheckUpdate">Update</button>
+            </div>
+          </div>
+
+          <!-- Right Column: Security & Devices -->
+          <div class="tpl-col">
+            <div class="tpl-sec-heading">This phone · screen & sleep</div>
+            <div class="tpl-form-group">
+              <div class="tpl-select-wrap">
+                <select id="cfgSleepTimeout" class="tpl-select">
+                  <option value="15">15 seconds</option>
+                  <option value="30" selected>30 seconds</option>
+                  <option value="60">1 minute</option>
+                  <option value="300">5 minutes</option>
+                  <option value="0">Never sleep</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="tpl-sec-heading" style="margin-top:16px;">Biometric Unlock PIN</div>
+            <div class="tpl-pin-row">
+              <input type="password" id="cfgUnlockPin" class="tpl-input" placeholder="Windows Lockscreen PIN">
+              <button id="btnSavePin" class="tpl-btn-pink sm">Save PIN</button>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:18px;margin-bottom:8px;">
+              <div class="tpl-sec-heading" style="margin:0;">Devices</div>
+              <button id="btnAddPcDevice" class="tpl-add-dev-btn" type="button" title="Add another PC or laptop" aria-label="Add another PC">
+                <span class="material-symbols-rounded">add</span>
+              </button>
+            </div>
+            <div id="spaceDevicesList" class="tpl-devices-list">
+              <div id="spaceDevicesCard" style="padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+                <div style="min-width:0;">
+                  <div id="spaceLinkedPcName" style="font-size:14px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Not Connected</div>
+                  <div id="spaceLinkedStatus" style="font-size:12px;color:rgba(255,255,255,0.68);margin-top:2px;">Offline</div>
+                </div>
+                <button id="btnUnlinkFromPhone" class="tpl-btn-sub" type="button" style="white-space:nowrap;">Disconnect</button>
+              </div>
+            </div>
+
+            <div class="tpl-about-note" style="margin-top:20px;">
+              <span>HyperDesk 2.0</span> · <small>Powered by Phynex</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Connection & Device Switch / Add Bar (Non-blocking; keeps pages & Settings interactive) -->
+  <div id="disconnectedOverlay" class="hd-disconnected-overlay" hidden role="status" aria-live="polite">
+    <div class="hd-disconnected-card" id="hdBottomStatusCard">
+      <div class="hd-disconnected-ico" id="hdBottomStatusIcoWrap">
+        <span class="material-symbols-rounded" id="hdBottomStatusIco">link_off</span>
+      </div>
+      <div class="hd-disconnected-texts">
+        <b id="hdDisconnectedTitle">PC not Connected</b>
+        <span id="hdDisconnectedSub">Switch to another paired PC or add a new device.</span>
+      </div>
+      <button id="btnDisconnectedDeviceAction" class="tpl-btn-pink sm hd-bottom-action-btn" type="button">
+        <span class="material-symbols-rounded" id="btnDisconnectedDeviceIco">add_circle</span>
+        <span id="btnDisconnectedDeviceLbl">Add Device</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="offline" style="display:none !important;">PC not connected</div>
+  <div id="night">
+    <div id="nClock">--:--</div>
+    <div id="nDate"></div>
+  </div>
+
+  <div id="webviewWarn" hidden role="status"
+    style="position:fixed;top:8px;left:8px;right:8px;z-index:90;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:rgba(24,20,12,.94);border:1px solid rgba(245,158,11,.45);color:#fde68a;font:12.5px/1.35 system-ui,sans-serif">
+    <span style="flex:1">Outdated WebView — update Android System WebView or Google Chrome so widgets scale
+      properly.</span>
+    <button id="webviewWarnClose" type="button" aria-label="Dismiss WebView notice"
+      style="background:transparent;border:1px solid rgba(253,230,138,.35);color:inherit;border-radius:6px;padding:3px 8px;font:inherit;cursor:pointer"><span
+        class="material-symbols-rounded">close</span></button>
+  </div>
+  <script>
+    (function () {
+      if (/[?&]preview(?:[=&]|$)/.test(location.search)) return;
+      if (window.CSS && typeof CSS.supports === 'function' && CSS.supports('font-size', '1cqw')) return;
+      try { if (sessionStorage.getItem('pb-wv-dismissed') === '1') return; } catch (_) {}
+      var el = document.getElementById('webviewWarn'), btn = document.getElementById('webviewWarnClose');
+      if (!el) return;
+      el.hidden = false; el.style.display = 'flex';
+      if (btn) btn.onclick = function (e) {
+        e.stopPropagation();
+        el.style.display = ''; el.hidden = true;
+        try { sessionStorage.setItem('pb-wv-dismissed', '1'); } catch (_) {}
+      };
+    })();
+  </script>
+  <script type="module" src="main.js"></script>
+</body>
+
+</html>
