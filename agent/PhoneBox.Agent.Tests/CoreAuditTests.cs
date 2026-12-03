@@ -4,6 +4,7 @@ using PhoneBox.Agent;
 using Xunit;
 
 /// <summary>Regression tests for the agent core defects found in the 0.9.4 audit. Every test works on its own temporary files.</summary>
+[Collection("Pairing")]
 public sealed class CoreAuditTests : IDisposable
 {
     private readonly string _dir = Path.Combine(Path.GetTempPath(), "phonebox-core-audit-" + Guid.NewGuid().ToString("N"));
@@ -86,6 +87,8 @@ public sealed class CoreAuditTests : IDisposable
     {
         var cfgPath = Path.Combine(_dir, $"config-{pmPathFailsLikeAndroid}.json");
         File.WriteAllText(cfgPath, JsonSerializer.Serialize(new { adbPath = FakeAdb(pmPathFailsLikeAndroid), display = new { homeScreen = false, keepAwake = false } }));
+        PairingSecurityService.UnlinkDevice();
+        PairingSecurityService.PairDevice("fake-test-device", "Fake Phone", "", "USB", "127.0.0.1", "FAKE123");
         var adb = new AdbReverse(new ConfigStore(cfgPath), NullLogger<AdbReverse>.Instance);
         using var cts = new CancellationTokenSource();
         await adb.StartAsync(cts.Token);
@@ -94,7 +97,12 @@ public sealed class CoreAuditTests : IDisposable
             for (var i = 0; i < 300 && adb.MissingApp.Length == 0; i++) await Task.Delay(100);
             return adb.MissingApp;
         }
-        finally { cts.Cancel(); try { await adb.StopAsync(CancellationToken.None); } catch { } }
+        finally
+        {
+            cts.Cancel();
+            try { await adb.StopAsync(CancellationToken.None); } catch { }
+            PairingSecurityService.UnlinkDevice();
+        }
     }
 
     /// <summary>Android's "pm path" exits 1 for a package that is not installed, and adb shell passes that on.</summary>

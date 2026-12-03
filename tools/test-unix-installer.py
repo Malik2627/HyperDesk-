@@ -45,8 +45,8 @@ while [ "$#" -gt 0 ]; do
   shift
 done
 mkdir -p "$output"
-printf '%s\n' '#!/bin/sh' 'printf "%s\\n" "$PHONEBOX_TEST_INSTALL_DIR"' > "$output/PhoneBoxAgent"
-chmod +x "$output/PhoneBoxAgent"
+printf '%s\n' '#!/bin/sh' 'printf "%s\\n" "$PHONEBOX_TEST_INSTALL_DIR"' > "$output/HyperDesk"
+chmod +x "$output/HyperDesk"
 ''')
             recorder = root / 'record-adb.py'
             recorder.write_text('''import json, os, pathlib, sys
@@ -75,7 +75,7 @@ print('Success')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(calls, [
             ['-s', 'fixture-device', 'install', '-r', apk],
-            ['-s', 'fixture-device', 'shell', 'am', 'start', '-n', 'net.oxog.phonebox.deskpanel/.MainActivity'],
+            ['-s', 'fixture-device', 'shell', 'am', 'start', '-n', 'com.phynex.hyperdesk/.MainActivity'],
         ], result.stdout + result.stderr)
 
     def test_no_serial_installs_and_opens_the_phone_app(self):
@@ -83,7 +83,7 @@ print('Success')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(calls, [
             ['install', '-r', apk],
-            ['shell', 'am', 'start', '-n', 'net.oxog.phonebox.deskpanel/.MainActivity'],
+            ['shell', 'am', 'start', '-n', 'com.phynex.hyperdesk/.MainActivity'],
         ], result.stdout + result.stderr)
 
     def test_failed_update_preserves_app_without_uninstall_or_launch(self):

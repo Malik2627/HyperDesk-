@@ -1752,7 +1752,8 @@ export function buildLayout() {
       let inst;
       try { inst = def.create(box, ctx) || {}; } catch (e) { box.replaceChildren(h('div', 'empty', `${w.type}: ${e.message}`)); inst = {}; }
       PhoneBoxAppearance.widget(box, appearance);
-      mounted.push({ pi, def: inst.needs ? { ...def, needs: inst.needs, always: inst.always ?? def.always } : def, inst, ctx, dirty: true });
+      const baseDef = Array.isArray(def.needs) ? def : { ...def, needs: [] };
+      mounted.push({ pi, def: inst.needs ? { ...baseDef, needs: inst.needs, always: inst.always ?? baseDef.always } : baseDef, inst, ctx, dirty: true });
     }
     const sec = h('section', 'page', grid);
     PhoneBoxAppearance.page(sec, grid, pageAppearance);
@@ -2080,7 +2081,7 @@ export function goPage(i, instant = false) {
     pager.style.transition = 'opacity 0.15s ease';
     pager.style.opacity = '0';
     setTimeout(() => {
-      pager.scrollLeft = i * window.innerWidth;
+      pager.scrollTo({ left: i * window.innerWidth, behavior: 'instant' });
       onScroll();
       pager.style.opacity = '1';
       setTimeout(() => {
@@ -2090,7 +2091,7 @@ export function goPage(i, instant = false) {
     }, 150);
     return;
   }
-  pager.scrollLeft = i * window.innerWidth;
+  pager.scrollTo({ left: i * window.innerWidth, behavior: 'instant' });
   onScroll();
   clearTimeout(snapTimer);
   snapTimer = setTimeout(() => (pager.style.scrollSnapType = ''), 120);
@@ -2156,7 +2157,7 @@ export function requestPage(d) {
   if (PREVIEW) return;
   const page = resolvePage(d.page);
   if (page < 0) return;
-  if (d.countdown === 0) {
+  if (d.countdown === 0 && !d.rule) {
     if (sheet) closeSheet();
     if (!$('overview').hidden) closeOverview();
     goPage(page, true);

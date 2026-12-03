@@ -51,19 +51,20 @@ echo "==> Building the agent ($rid)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 dotnet publish "$root/agent/PhoneBox.Agent" -c Release -f net10.0 -r "$rid" --self-contained false -o "$tmp" --nologo -v q
-app="$("$tmp/PhoneBoxAgent" --print-install-dir)"
+app="$("$tmp/HyperDesk" --print-install-dir)"
 
 echo "==> Stopping a running agent"
 if [ "$os" = linux ] && command -v systemctl >/dev/null; then systemctl --user stop phonebox.service 2>/dev/null || true; fi
 if [ "$os" = osx ]; then launchctl unload "$HOME/Library/LaunchAgents/net.oxog.phonebox.agent.plist" 2>/dev/null || true; fi
+pkill -x HyperDesk 2>/dev/null || true
 pkill -x PhoneBoxAgent 2>/dev/null || true
 sleep 0.5
 
 echo "==> Installing to $app"
 mkdir -p "$app"
 cp -R "$tmp/." "$app/"
-chmod +x "$app/PhoneBoxAgent"
-if [ "$os" = osx ]; then codesign --force --deep --sign - "$app/PhoneBoxAgent" >/dev/null 2>&1 || true; fi # macOS refuses unsigned binaries it has quarantined
+chmod +x "$app/HyperDesk"
+if [ "$os" = osx ]; then codesign --force --deep --sign - "$app/HyperDesk" >/dev/null 2>&1 || true; fi # macOS refuses unsigned binaries it has quarantined
 
 if [ "$autostart" = 1 ]; then
   if [ "$os" = linux ]; then
@@ -76,7 +77,7 @@ Description=PhoneBox agent (desk panel for an Android phone)
 After=graphical-session.target
 
 [Service]
-ExecStart=$app/PhoneBoxAgent
+ExecStart=$app/HyperDesk
 Restart=on-failure
 RestartSec=5
 Environment=DOTNET_ROOT=$DOTNET_ROOT
@@ -95,7 +96,7 @@ EOF
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>Label</key><string>net.oxog.phonebox.agent</string>
-  <key>ProgramArguments</key><array><string>$app/PhoneBoxAgent</string></array>
+  <key>ProgramArguments</key><array><string>$app/HyperDesk</string></array>
   <key>EnvironmentVariables</key><dict>
     <key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     <key>DOTNET_ROOT</key><string>$DOTNET_ROOT</string>
@@ -108,7 +109,7 @@ EOF
   fi
 else
   echo "==> Starting the agent"
-  nohup "$app/PhoneBoxAgent" >/dev/null 2>&1 &
+  nohup "$app/HyperDesk" >/dev/null 2>&1 &
 fi
 
 if [ "$apk" = 1 ]; then
@@ -125,10 +126,10 @@ if [ "$apk" = 1 ]; then
   # Bash 3.2 treats an empty array as unset under nounset (the macOS system shell).
   if [ -n "$serial" ]; then
     "$adb" -s "$serial" install -r "$apkfile"
-    "$adb" -s "$serial" shell am start -n net.oxog.phonebox.deskpanel/.MainActivity >/dev/null
+    "$adb" -s "$serial" shell am start -n com.phynex.hyperdesk/.MainActivity >/dev/null
   else
     "$adb" install -r "$apkfile"
-    "$adb" shell am start -n net.oxog.phonebox.deskpanel/.MainActivity >/dev/null
+    "$adb" shell am start -n com.phynex.hyperdesk/.MainActivity >/dev/null
   fi
 fi
 

@@ -597,9 +597,18 @@
     }
     if (path === '/api/info') return json({ version: VERSION, os: 'windows', configPath: 'browser storage (demo)', logPath: '—', adb: 'demo', connected: true, devices: ['DEMO0001'], appMissing: [], usbProblem: null, webviewProblem: null });
     if (path === '/api/lan') return json({ configured: true, active: true, port: 8766, restartNeeded: false, hosts: ['192.168.1.20', '100.101.102.103'], fingerprint: 'demo' });
-    if (path === '/api/update') return json({ status: { agentVersion: VERSION, appVersion: VERSION, latest: VERSION, releaseUrl: 'https://github.com/ersinkoc/phonebox/releases/latest', agentUpdate: false, appUpdate: false,
+    if (path === '/api/update') return json({ status: { agentVersion: VERSION, appVersion: VERSION, latest: VERSION, releaseUrl: 'https://github.com/Malik2627/HyperDesk-/releases/latest', agentUpdate: false, appUpdate: false,
       lastCheck: now() - 3600e3, state: 'idle', error: null }, auto: (await config()).updates?.auto !== false, installed: true });
     if (path === '/api/claude/hook') return json({ installed: false, path: '~/.claude/settings.json' });
+    if (path === '/api/devices/current') return json({ paired: { deviceId: 'demo-phone', deviceName: 'Demo Phone', model: 'UMIDIGI BISON', adbSerial: 'DEMO0001', route: 'USB', ip: '127.0.0.1', pairedAt: now() - 600e3, lastSeen: now(), isOnline: true } });
+    if (path === '/api/devices/activity') return json([]);
+    if (path === '/api/pair/qr') return json({ app: 'HyperDesk', name: 'DEMO-PC', machineName: 'DEMO-PC', pcModel: '', host: '192.168.1.20', hosts: ['192.168.1.20'], port: 8766, lanActive: true, lanConfigured: true, token: 'demo', code: 'DEMO01', pin: 'demo', qrData: '{}', qrSvg: '<svg viewBox="0 0 10 10"><path d="M0 0h10v10H0z"/></svg>', expiresIn: 90, hasPairedDevice: true, pairedDeviceName: 'Demo Phone' });
+    if (path === '/api/brightness') return json({ level: 70, supported: true });
+    if (path === '/api/windows') return json([]);
+    if (path === '/api/system/apps') return json([]);
+    if (path === '/api/clipboard') return json([]);
+    if (path === '/api/mirror/status') return json({ screenActive: false, cameraActive: false, hasCamera: false, screenWidth: 1920, screenHeight: 1080 });
+    if (path === '/api/capture/record/status') return json({ recording: false, paused: false, durationSec: 0, filePath: null });
     if (method !== 'GET') return json({ ok: true });
     return json({ error: 'not in the demo' }, 404);
   }
@@ -625,6 +634,7 @@
   // A pretend Android bridge for phone-only widgets.
   if (!window.Android && document.currentScript.dataset.panel !== undefined)
     window.Android = { battery: () => JSON.stringify({ level: 82, plugged: true, temp: 29.5 }), transport: () => 'usb', version: () => VERSION,
+      pcs: () => JSON.stringify([{ id: 'demo', name: 'Desk PC', active: true }]),
       is24Hour: () => !new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12,
       haptic() {}, buzz() {}, setBrightness() {}, setVolumeKeys() {} };
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.0 — 2026-12-03
+
+HyperDesk 2.0 release: Command Center & Dynamic Island, Touch & Sign (dot-matrix trackpad, digital signature, live whiteboard, remote keyboard, universal clipboard), Capture Center (screenshot & MP4 screen recording), Live Screen & PC Camera Mirror, Remote Power & Biometric Windows Unlock, Files & Media transfer, rotating QR code pairing with pinned TLS, and 117 widgets across 30 templates.
+
 ## Unreleased
 
 **Agent**

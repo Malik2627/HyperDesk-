@@ -173,7 +173,7 @@ body::before {
 
 /* Page container top clearance to avoid any overlap with Origin Island */
 .page {
-  padding: var(--hd-page-pad-top) var(--hd-page-pad-x) var(--hd-page-pad-bottom) var(--hd-page-pad-x) !important;
+  padding: var(--hd-page-pad-top) var(--hd-page-pad-x) var(--hd-page-pad-bottom) var(--hd-page-pad-x);
   box-sizing: border-box;
 }
 
@@ -205,16 +205,16 @@ body::before {
 .hd-surface-standard,
 .card,
 .w[data-widget-surface="cards"] {
-  background: rgba(12, 16, 26, 0.94) !important;
-  border: 1px solid var(--hd-border-default) !important;
-  border-radius: var(--hd-radius-md) !important;
-  box-shadow: var(--hd-shadow-standard), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+  background: rgba(12, 16, 26, 0.94);
+  border: 1px solid var(--hd-border-default);
+  border-radius: var(--hd-radius-md);
+  box-shadow: var(--hd-shadow-standard), inset 0 1px 0 rgba(255, 255, 255, 0.04);
   transition: border-color var(--hd-dur-fast) ease;
 }
 
 .hd-surface-standard:hover,
 .card:hover {
-  border-color: var(--hd-border-strong) !important;
+  border-color: var(--hd-border-strong);
 }
 
 /* Compact Surface (Telemetry metrics, system meters) */
@@ -236,7 +236,7 @@ body::before {
 /* Technical Widget Header Typography */
 .w-title {
   font-family: var(--hd-font-sans);
-  font-size: var(--hd-font-size-xs) !important;
+  font-size: 11px;
   letter-spacing: 0.1em !important;
   font-weight: 700 !important;
   color: var(--hd-text-secondary) !important;
@@ -463,7 +463,7 @@ body::before {
   .grid {
     grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
     grid-template-rows: repeat(6, minmax(0, 1fr)) !important;
-    gap: var(--hd-grid-gap) !important;
+    gap: var(--hd-grid-gap);
   }
 }
 
@@ -475,7 +475,7 @@ body::before {
   .grid {
     grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
     grid-template-rows: repeat(12, minmax(0, 1fr)) !important;
-    gap: var(--hd-grid-gap) !important;
+    gap: var(--hd-grid-gap);
   }
 }
 
@@ -487,7 +487,7 @@ body::before {
     --hd-space-4: 12px;
   }
   .page {
-    padding: max(40px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)) !important;
+    padding: max(40px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
 }
 
@@ -1488,27 +1488,27 @@ body::before {
 
 /* --- 11.6 VISUAL CLUTTER REDUCTION & CARD HARMONIZATION --- */
 .card {
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 /* --- 11.7 RESPONSIVE LAYOUT & ORIGIN ISLAND SPACING --- */
 @media (orientation: portrait) {
   .page {
-    padding-top: max(42px, calc(env(safe-area-inset-top) + 36px)) !important;
-    padding-bottom: max(48px, calc(env(safe-area-inset-bottom) + 42px)) !important;
+    padding-top: max(42px, calc(env(safe-area-inset-top) + 36px));
+    padding-bottom: max(48px, calc(env(safe-area-inset-bottom) + 42px));
   }
   .w-clock .clock {
     font-size: min(calc(var(--tf, 0.62) * 85cqh), 28cqw) !important;
   }
   .w-stat {
-    padding: 10px 12px !important;
+    padding: 10px 12px;
   }
 }
 
 @media (orientation: landscape) {
   .page {
-    padding-top: max(48px, calc(env(safe-area-inset-top) + 40px)) !important;
-    padding-bottom: max(48px, calc(env(safe-area-inset-bottom) + 42px)) !important;
+    padding-top: max(48px, calc(env(safe-area-inset-top) + 40px));
+    padding-bottom: max(48px, calc(env(safe-area-inset-bottom) + 42px));
   }
 }
 
@@ -2739,9 +2739,13 @@ body.is-edit-mode .key.floating-dock-item:nth-child(2n) {
 .tpl-modal {
   background: rgba(0, 0, 0, 0.88) !important;
 }
-.tpl-modal-box, .space-modal, .tpl-pwr-box, .pairing-card, .tile, .w {
+.tpl-modal-box, .space-modal, .tpl-pwr-box, .pairing-card, .tile {
   background: #0a0a0a !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
+}
+.w:not([data-widget-surface]) {
+  background: #0a0a0a;
+  border-color: rgba(255, 255, 255, 0.12);
 }
 .i-pause, .playing .i-play, .i-mute, .muted-on .i-vol,
 .stack-pause .i-play, .stack-pause.on .i-pause {

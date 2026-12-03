@@ -318,7 +318,8 @@ for (const [zone, noon] of [['America/New_York', '2026-11-09T12:00:00-05:00'], [
     // The first widgets belong to built-in defaults; wait for the demo's full page list before navigating.
     await expect.poll(() => page.locator('#dots i').count()).toBeGreaterThan(10);
     await expect(page.locator('body')).not.toHaveClass(/night/);
-    const planner = await page.locator('#dots i').count() - 4; // Planner is the 5th page from the end of the demo
+    const planner = await page.evaluate(() => [...document.querySelectorAll('#pager .page')].findIndex((p) => p.dataset.id === 'planner'));
+    expect(planner).toBeGreaterThan(-1);
     for (let i = 0; i < planner; i++) await page.keyboard.press('ArrowRight');
     const heading = page.locator('.ag-day, .ag-row').filter({ hasText: /Release day|^(Today|Tomorrow)$/ });
     await expect(page.locator('.ag-row', { hasText: 'Release day' })).toBeVisible();

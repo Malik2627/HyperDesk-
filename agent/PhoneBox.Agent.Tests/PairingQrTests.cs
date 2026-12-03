@@ -2,6 +2,7 @@ using System.Text.Json;
 using PhoneBox.Agent;
 using Xunit;
 
+[Collection("Pairing")]
 public sealed class PairingQrTests
 {
     [Fact]

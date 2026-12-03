@@ -92,8 +92,8 @@ jobs:
       - name: Smoke test (starts, serves the API)
         if: matrix.rid != 'win-x64'
         run: |
-          chmod +x out/PhoneBoxAgent
-          out/PhoneBoxAgent > agent.log 2>&1 &
+          chmod +x out/HyperDesk
+          out/HyperDesk > agent.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8765/api/state > state.json && break; sleep 1; done
           sleep 4
           curl -sf http://127.0.0.1:8765/api/state > state.json

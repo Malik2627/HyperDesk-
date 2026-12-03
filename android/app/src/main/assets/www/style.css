@@ -232,7 +232,7 @@ body.offline #offline { display: block; }
 .nv-btn.go { background: rgba(var(--ambient), .22); color: #fff; }
 .nv-btn:active { transform: scale(.96); }
 #navChip {
-  position: fixed; z-index: 17; top: 8px; left: 50%; transform: translate(-50%, -40px);
+  position: fixed; z-index: 125; top: 60px; left: 50%; transform: translate(-50%, -40px);
   display: flex; align-items: center; gap: 2px; width: max-content; max-width: 86vw; border-radius: 999px;
   background: rgba(16, 20, 26, .95); border: 1px solid var(--line);
   opacity: 0; pointer-events: none; transition: opacity .3s, transform .3s;
@@ -1348,6 +1348,9 @@ body.night #night { display: flex; }
   background: transparent !important;
   border: none !important;
   border-radius: 0 !important;
+}
+.stack-item > .w-counter {
+  padding-bottom: 26px;
 }
 .stack-dots {
   position: absolute;

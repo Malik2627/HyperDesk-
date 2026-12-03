@@ -857,7 +857,7 @@ W.shortcuts = {
 };
 
 W['wake-screen'] = {
-  bare: true,
+  bare: true, needs: [],
   create(box) {
     const b = h('button', 'key', h('span', 'k-icon material-symbols-rounded', 'wb_sunny'), h('span', 'k-label', 'Wake PC'));
     b.style.setProperty('--k', '#f59e0b');

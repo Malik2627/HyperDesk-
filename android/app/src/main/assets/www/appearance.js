@@ -20,13 +20,15 @@
   const scaledSheets = new WeakSet();
   const skipScale = /^(inherit|initial|unset|revert|revert-layer|xx-small|x-small|small|medium|large|x-large|xx-large|smaller|larger|-?\d*\.?\d+(em|%))$/i;
 
-  function scaleRuleList(rules) {
+  function scaleRuleList(rules, widgetOnly = false) {
     if (!rules) return;
     for (const rule of rules) {
-      if (rule.cssRules) scaleRuleList(rule.cssRules);
+      if (rule.cssRules) scaleRuleList(rule.cssRules, widgetOnly);
+      const sel = rule.selectorText ? rule.selectorText.trim() : '';
+      if (widgetOnly && (!sel || !/(?:^|[\s,])(?:\.w\b|\.w-|\.note-t\b|\.clock\b|\.sec\b|\.date\b)/.test(sel) || /\.hd-|#/.test(sel))) continue;
       const size = rule.style && rule.style.fontSize;
       if (!size || size.includes('--widget-font-scale') || skipScale.test(size.trim())) continue;
-      if (rule.selectorText && /^(?:html|body|:root)(?:[\s,{[]|$)/i.test(rule.selectorText.trim())) continue;
+      if (sel && /^(?:html|body|:root)(?:[\s,{[]|$)/i.test(sel)) continue;
       const priority = rule.style.getPropertyPriority('font-size');
       rule.style.setProperty('font-size', 'calc((' + size + ') * var(--widget-font-scale, 1))', priority);
     }
@@ -37,9 +39,9 @@
     for (const sheet of document.styleSheets) {
       if (scaledSheets.has(sheet)) continue;
       const href = sheet.href || '';
-      if (!/\/(?:style|controls)\.css(?:[?#]|$)/i.test(href)) continue;
+      if (!/\/(?:style|controls|hyperdesk)\.css(?:[?#]|$)/i.test(href)) continue;
       try {
-        scaleRuleList(sheet.cssRules);
+        scaleRuleList(sheet.cssRules, /\/hyperdesk\.css(?:[?#]|$)/i.test(href));
         scaledSheets.add(sheet);
       } catch (_) {}
     }
