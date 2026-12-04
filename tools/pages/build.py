@@ -43,7 +43,7 @@ def settings_html(relay=False):
     html = (AGENT / 'settings.html').read_text(encoding='utf-8')
     assert '<script>' in html
     return (html.replace('<script>', demo_tag(relay=relay) + '<script>', 1)
-            .replace('href="/favicon.ico"', 'href="../favicon.ico"').replace('src="/favicon.ico"', 'src="../favicon.ico"'))
+            .replace('href="/favicon.ico', 'href="../favicon.ico').replace('src="/favicon.ico', 'src="../favicon.ico'))
 
 
 def build(out):
