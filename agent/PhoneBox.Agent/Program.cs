@@ -2,6 +2,8 @@ using System.Net;
 using System.Text.Json;
 using PhoneBox.Agent;
 
+MirrorService.EnableProcessPerMonitorDpi();
+
 var endpoint = AgentEndpoint.FromArgs(args);
 var Port = endpoint.Port;
 string[] SameOrigins = [$"http://127.0.0.1:{Port}", $"http://localhost:{Port}"];

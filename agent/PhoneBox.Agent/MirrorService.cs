@@ -486,6 +486,7 @@ public sealed class MirrorService(ILogger<MirrorService> log) : IDisposable
 
     private static byte[]? CaptureDesktopJpeg(int maxWidth, int quality)
     {
+        using var dpiScope = EnterPerMonitorDpiContext();
         IntPtr hInputDesk = IntPtr.Zero;
         try
         {
@@ -586,11 +587,54 @@ public sealed class MirrorService(ILogger<MirrorService> log) : IDisposable
     private static (int W, int H) GetPrimaryOrVirtualScreenSize()
     {
         if (!OperatingSystem.IsWindows()) return (0, 0);
+        using var dpiScope = EnterPerMonitorDpiContext();
         int vw = GetSystemMetrics(78);
         int vh = GetSystemMetrics(79);
         if (vw > 0 && vh > 0) return (vw, vh);
         return (Math.Max(1, GetSystemMetrics(0)), Math.Max(1, GetSystemMetrics(1)));
     }
+
+    internal static void EnableProcessPerMonitorDpi()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        try { SetProcessDpiAwarenessContext(DpiAwarenessContextPerMonitorV2); } catch { }
+    }
+
+    internal static IDisposable EnterPerMonitorDpiContext()
+    {
+        if (!OperatingSystem.IsWindows()) return NoopScope.Instance;
+        try
+        {
+            var prev = SetThreadDpiAwarenessContext(DpiAwarenessContextPerMonitorV2);
+            return prev != IntPtr.Zero ? new DpiContextScope(prev) : NoopScope.Instance;
+        }
+        catch
+        {
+            return NoopScope.Instance;
+        }
+    }
+
+    private sealed class NoopScope : IDisposable
+    {
+        public static readonly NoopScope Instance = new();
+        public void Dispose() { }
+    }
+
+    private sealed class DpiContextScope(IntPtr previous) : IDisposable
+    {
+        public void Dispose()
+        {
+            try { SetThreadDpiAwarenessContext(previous); } catch { }
+        }
+    }
+
+    private static readonly IntPtr DpiAwarenessContextPerMonitorV2 = new(-4);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetProcessDpiAwarenessContext(IntPtr value);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpiContext);
 
     public void Dispose()
     {

@@ -51,6 +51,7 @@ public sealed class ScreenCaptureService(ILogger<ScreenCaptureService> log)
 #if WINDOWS
         if (OperatingSystem.IsWindows())
         {
+            using var dpiScope = MirrorService.EnterPerMonitorDpiContext();
             var success = false;
             IntPtr hInputDesk = IntPtr.Zero;
             try
@@ -233,6 +234,7 @@ public sealed class ScreenCaptureService(ILogger<ScreenCaptureService> log)
                 var ffmpegPath = FindFfmpeg();
                 if (ffmpegPath != null)
                 {
+                    using var dpiScope = MirrorService.EnterPerMonitorDpiContext();
                     int w = GetSystemMetrics(0);
                     int h = GetSystemMetrics(1);
                     if (w <= 0 || h <= 0) { w = 1920; h = 1080; }
