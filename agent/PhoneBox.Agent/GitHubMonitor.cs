@@ -90,20 +90,35 @@ public sealed class GitHubMonitor(ILogger<GitHubMonitor> log) : BackgroundServic
         review, ci,
         DateTimeOffset.TryParse(Str(n, "updatedAt"), out var u) ? u.ToUnixTimeMilliseconds() : 0);
 
+    internal static string? FindGh()
+    {
+        var found = ToolProcess.Find("gh");
+        if (found is not null) return found;
+        if (OperatingSystem.IsWindows())
+        {
+            foreach (var root in new[]
+            {
+                Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData) + "\\Programs"
+            })
+            {
+                if (string.IsNullOrEmpty(root)) continue;
+                var candidate = Path.Combine(root, "GitHub CLI", "gh.exe");
+                if (File.Exists(candidate)) return candidate;
+            }
+        }
+        return null;
+    }
+
     internal static async Task<string> Gh(string[] args, CancellationToken ct)
     {
-        var psi = new ProcessStartInfo("gh")
-        {
-            RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
-            WorkingDirectory = AppPaths.NeutralCwd,
-        };
+        var exe = FindGh() ?? throw new InvalidOperationException(
+            "GitHub CLI (gh) is not installed on this PC. Install GitHub.cli and run 'gh auth login', or turn off GitHub in Settings.");
+        var psi = new ProcessStartInfo(exe);
         foreach (var a in args) psi.ArgumentList.Add(a);
-        using var p = Process.Start(psi) ?? throw new InvalidOperationException("could not start gh");
-        var outTask = p.StandardOutput.ReadToEndAsync(ct);
-        var errTask = p.StandardError.ReadToEndAsync(ct);
-        await p.WaitForExitAsync(ct);
-        if (p.ExitCode != 0) throw new InvalidOperationException("gh: " + (await errTask).Trim().Split('\n')[0]);
-        return await outTask;
+        var res = await ToolProcess.RunAsync(psi, TimeSpan.FromSeconds(25), ct);
+        if (res.ExitCode != 0) throw new InvalidOperationException("gh: " + res.Error.Trim().Split('\n')[0]);
+        return res.Output;
     }
 
     private static string? Str(JsonElement e, string p) => e.TryGetProperty(p, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
